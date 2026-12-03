@@ -30,6 +30,26 @@ installs anything by itself.
   install. The same run is available over the local route
   `POST /api/auto-update/run` with `{ "dryRun": true }`.
 
+## Install
+
+It needs `dshmarket` in the same profile: the market is what actually installs
+packages, and without it this plugin stays inert and says so.
+
+From the Plugins page, **Install bundle**:
+
+```
+github:maxisoft-git/dsh-auto-update
+```
+
+or from a local checkout, with an absolute path:
+
+```sh
+plugin_manager install_bundle "/path/to/dsh-auto-update"
+```
+
+A fresh install arms itself right away. Editing the plugin's own code is the one
+case that needs a full DSH restart, because the Host caches the module.
+
 ## What it reports
 
 Every step is logged with the `[auto-update]` prefix in the Host log, and the
