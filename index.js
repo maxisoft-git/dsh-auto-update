@@ -328,7 +328,7 @@ function describeOperation(operation) {
 }
 
 /** Codes the market uses for "an agent is running a turn; nothing was changed". */
-const AGENT_BUSY_CODES = new Set(['AGENTS_RUNNING', 'AGENT_BARRIER_LOST'])
+const BUSY_CODES = new Set(['AGENTS_RUNNING', 'AGENT_BARRIER_LOST', 'OPERATION_BUSY'])
 
 /**
  * What the market says about the lane and the agents right now.
@@ -349,9 +349,11 @@ async function marketState(origin, options) {
 /**
  * Wait until no agent runs a turn and no market operation owns the lane.
  *
- * The market refuses an in-place update only while an agent is mid-turn,
- * because plugin files are swapped under it; the same update a second later is
- * exactly what its own hot-refresh path does. This waits for that moment.
+ * The market refuses an in-place update while an agent is mid-turn (plugin
+ * files are swapped under it), and it reports a concurrent operation as a
+ * failed `OPERATION_BUSY` rather than as an HTTP error. The same update a
+ * second later is exactly what its own hot-refresh path does, so both cases
+ * wait for a free market and retry.
  * @param origin - Host origin.
  * @param options - Normalized options.
  * @param deadline - Epoch ms after which the wait gives up.
@@ -390,8 +392,8 @@ async function updateOne(origin, packageName, options, run, ctx) {
       }
       const operation = await awaitOperation(origin, operationId, options, run, ctx)
       const code = operation?.failure?.code
-      if (operation?.state === 'failed' && AGENT_BUSY_CODES.has(code)) {
-        if (ctx !== null) report(ctx, `${String(packageName)}: an agent is mid-turn; waiting up to ${String(options.quietWaitMinutes)} min for a quiet moment`)
+      if (operation?.state === 'failed' && BUSY_CODES.has(code)) {
+        if (ctx !== null) report(ctx, `${String(packageName)}: the market is not free yet (${code}); waiting up to ${String(options.quietWaitMinutes)} min for a quiet moment`)
         if (Date.now() < deadline && await waitForQuiet(origin, options, deadline, ctx)) continue
         return { packageName, state: 'deferred', failure: operation.failure }
       }
