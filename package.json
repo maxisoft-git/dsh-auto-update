@@ -33,5 +33,6 @@
     "type": "git",
     "url": "git+https://github.com/maxisoft-git/dsh-auto-update.git"
   },
-  "homepage": "https://github.com/maxisoft-git/dsh-auto-update#readme"
+  "homepage": "https://github.com/maxisoft-git/dsh-auto-update#readme",
+  "license": "MIT"
 }
