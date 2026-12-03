@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Auto-update plugins",
+    "description": "Checks installed plugins for newer compatible releases once at DSH startup and installs them through the plugin market's update API. Configurable by semver policy, include/exclude lists, dry-run mode and how often a check may run. Off means nothing is checked and nothing is installed; without the plugin market the plugin stays inert."
+  }
+}

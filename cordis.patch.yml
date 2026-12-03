@@ -1,0 +1,40 @@
+# Bundle patch layer: one row loads this package as a Host plugin.
+#
+# The id must be unique across the profile. Every key in `config` is a default:
+# a profile patch (cordis.patch.yml) may replace the whole `config` of this row
+# by id, and any key it omits falls back to the value baked into index.js.
+- insert:
+    - id: auto-update
+      name: 'dsh-auto-update'
+      config:
+        # false turns the plugin into a no-op: nothing is checked, nothing is installed.
+        enabled: true
+        # true only reports what it would do. Useful for the first start.
+        dryRun: false
+        # Wait after Host boot before asking the market: the market mounts its
+        # routes and repairs interrupted updates first.
+        delayMs: 25000
+        # patch | minor | any — how far a release may move away from the
+        # installed one. The market itself already refuses versions
+        # incompatible with the running DSH.
+        policy: minor
+        # Empty include means "every installed npm plugin".
+        include: []
+        exclude: []
+        maxPerStart: 10
+        # Do not check more often than this after a start (kept in
+        # $DSH_HOME/auto-update/state.json, survives restarts and HMR reloads).
+        # 0 = check on every start; >0 = skip a start that follows a finished run
+        minIntervalMinutes: 0
+        checkTimeoutMs: 60000
+        operationTimeoutMs: 300000
+        pollIntervalMs: 1500
+        busyRetryMs: 10000
+        busyRetries: 3
+        # The market refuses an in-place update while any agent is mid-turn,
+        # because plugin files are swapped under it. The plugin then waits for a
+        # quiet moment (no running agent, no other package operation) until this
+        # deadline; whatever is left is deferred to the next start. 0 disables
+        # the wait.
+        quietWaitMinutes: 30
+        quietPollSeconds: 20
